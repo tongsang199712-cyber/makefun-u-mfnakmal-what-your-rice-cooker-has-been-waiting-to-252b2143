@@ -1,18 +1,28 @@
 import { mkdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 
-// What Your Rice Cooker Has Been Waiting to Say — the entry, written by the program itself.
-// The gate below enforces the bounty limit (1-140 chars, a single line).
-const entry = "Twenty years I've steamed your rice, and you still lift my lid to peek — one day I'll lock from inside, and you'll finally learn patience.";
-
-function validateEntry(text: string, max: number): void {
-  if (text !== text.trim()) throw new Error("entry must not have leading or trailing whitespace");
-  if (text.length < 1 || text.length > max) throw new Error(`entry must be 1-${max} characters, got ${text.length}`);
-  if (text.includes("\n")) throw new Error("entry must be a single line");
+// The rice cooker has waited twenty years to say this out loud.
+// Twenty years of steam, and the lid still gets lifted mid-cook.
+function cookerLine(): string {
+  return "Twenty years I've steamed your rice, and you still lift my lid to peek — one day I'll lock from inside, and you'll finally learn patience.";
 }
-validateEntry(entry, 140);
 
-mkdirSync("/output", { recursive: true });
+function assertSingleLine(line: string): void {
+  const trimmed = line.trim();
+  if (trimmed !== line) {
+    throw new Error("entry has leading or trailing whitespace");
+  }
+  if (trimmed.length === 0 || trimmed.length > 140) {
+    throw new Error(`entry must be 1 to 140 characters, got ${trimmed.length}`);
+  }
+  if (trimmed.indexOf("\n") !== -1 || trimmed.indexOf("\r") !== -1) {
+    throw new Error("entry must fit on one line");
+  }
+}
 
-// Exactly the entry, no trailing newline, no extra whitespace.
-// Output is byte-exact: the entry string and nothing else.
-writeFileSync("/output/entry.txt", entry, "utf8");
+const line = cookerLine();
+assertSingleLine(line);
+
+const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
+mkdirSync(outDir, { recursive: true });
+writeFileSync(join(outDir, "entry.txt"), line, "utf8");
