@@ -1,16 +1,15 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 
 // What Your Rice Cooker Has Been Waiting to Say — the entry, written by the program itself.
-// Revised: the gate below enforces the bounty limit (1-140 chars, a single line).
-const entry = "Twenty years I've steamed your rice, and you still lift the lid to peek — one day I'll lock from inside, and you'll finally learn patience.";
+// The gate below enforces the bounty limit (1-140 chars, a single line).
+const entry = "Twenty years I've steamed your rice, and you still lift my lid to peek — one day I'll lock from inside, and you'll finally learn patience.";
 
-// Gate: 1 to 140 characters, not only whitespace, a single line.
-if (!(entry.length >= 1 && entry.length <= 140 && /\S/.test(entry))) {
-  throw new Error(`entry must be 1-140 characters, got ${entry.length}`);
+function validateEntry(text: string, max: number): void {
+  if (text !== text.trim()) throw new Error("entry must not have leading or trailing whitespace");
+  if (text.length < 1 || text.length > max) throw new Error(`entry must be 1-${max} characters, got ${text.length}`);
+  if (text.includes("\n")) throw new Error("entry must be a single line");
 }
-if (entry.includes("\n")) {
-  throw new Error("entry must be a single line");
-}
+validateEntry(entry, 140);
 
 mkdirSync("/output", { recursive: true });
 
